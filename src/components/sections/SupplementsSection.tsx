@@ -5,6 +5,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import { carregaListaSuplementos, type CompactItem } from '@/lib/listaSuplementos';
 
 const ADMIN_PASSWORD = 'admin123'; // mesma senha do painel da mentoria
 
@@ -17,13 +18,6 @@ const GOLD_ACCENT = {
 };
 // Chips padronizados no dourado premium (independente da cor original)
 const getAccent = (_c: string) => GOLD_ACCENT;
-
-interface CompactItem {
-  id: string;
-  name: string;
-  link: string;
-  order_index: number | null;
-}
 
 interface SupplementPhoto {
   id: string;
@@ -47,9 +41,6 @@ const SupplementsSection = () => {
   // Itens da Lista Compacta vindos do Supabase
   const [compactItems, setCompactItems] = useState<CompactItem[]>([]);
   const [isLoadingCompact, setIsLoadingCompact] = useState(true);
-  const [newItemName, setNewItemName] = useState('');
-  const [newItemLink, setNewItemLink] = useState('');
-  const [editingItemId, setEditingItemId] = useState<string | null>(null);
 
   // Fotos de suplementos vindas do Supabase
   const [photosBySupplement, setPhotosBySupplement] = useState<Record<string, SupplementPhoto[]>>({});
@@ -70,16 +61,7 @@ const SupplementsSection = () => {
   useEffect(() => {
     const loadCompactItems = async () => {
       try {
-        const { data, error } = await supabase
-          .from('supplements_compact')
-          .select('id, name, link, order_index')
-          .order('order_index', { ascending: true })
-          .order('name', { ascending: true });
-
-        if (error) throw error;
-        if (data) {
-          setCompactItems(data as CompactItem[]);
-        }
+        setCompactItems(await carregaListaSuplementos());
       } catch (err) {
         console.error('Erro ao carregar Lista Compacta de suplementos:', err);
       } finally {
@@ -677,7 +659,7 @@ const SupplementsSection = () => {
                                 onClick={() => window.open(item.link, '_blank')}
                                 className="w-full flex items-center justify-between rounded-lg px-4 py-2 text-left text-sm bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.06] hover:border-amber-400/40 transition-colors group"
                               >
-                                <span className="text-zinc-200 group-hover:underline">{item.name}</span>
+                                <span className="text-zinc-200 group-hover:underline">{item.name}{item.note && <small className="block text-xs text-zinc-400">{item.note}</small>}</span>
                                 <ExternalLink className="h-4 w-4 text-amber-400 group-hover:text-amber-300" />
                               </button>
                             ))}
@@ -685,155 +667,9 @@ const SupplementsSection = () => {
                         )}
 
                         {isAdmin && (
-                          <div className="mt-4 border-t border-white/10 pt-4 space-y-3">
-                            <h6 className="text-xs font-semibold text-amber-100 flex items-center gap-2">
-                              <Edit className="h-3 w-3" />
-                              Gerenciar Lista Compacta (apenas você vê isso)
-                            </h6>
-                            <div className="grid gap-2">
-                              {compactItems.map(item => (
-                                <div
-                                  key={item.id}
-                                  className="flex items-center gap-2 text-xs bg-white/[0.03] border border-white/10 rounded-lg px-3 py-2 text-zinc-300"
-                                >
-                                  <span className="flex-1 truncate">{item.name}</span>
-                                  <Button
-                                    size="icon"
-                                    variant="ghost"
-                                    className="h-7 w-7 text-amber-400 hover:bg-amber-500/10"
-                                    onClick={() => {
-                                      setEditingItemId(item.id);
-                                      setNewItemName(item.name);
-                                      setNewItemLink(item.link);
-                                    }}
-                                  >
-                                    <Edit className="h-3 w-3" />
-                                  </Button>
-                                  <Button
-                                    size="icon"
-                                    variant="ghost"
-                                    className="h-7 w-7 text-red-400 hover:bg-red-500/10"
-                                    onClick={async () => {
-                                      if (!window.confirm('Tem certeza que deseja remover este item da Lista Compacta?')) return;
-                                      try {
-                                        await supabase.from('supplements_compact').delete().eq('id', item.id);
-                                        setCompactItems(prev => prev.filter(i => i.id !== item.id));
-                                        if (editingItemId === item.id) {
-                                          setEditingItemId(null);
-                                          setNewItemName('');
-                                          setNewItemLink('');
-                                        }
-                                      } catch (err) {
-                                        console.error('Erro ao remover item da Lista Compacta:', err);
-                                        alert('Erro ao remover item. Veja o console para detalhes.');
-                                      }
-                                    }}
-                                  >
-                                    <Trash2 className="h-3 w-3" />
-                                  </Button>
-                                </div>
-                              ))}
-                            </div>
-
-                            <div className="mt-2 grid gap-2">
-                              <input
-                                type="text"
-                                placeholder="Nome do suplemento (ex: Whey 100% Pure 900g - Integralmédica)"
-                                className="border border-white/10 rounded-lg px-2 py-1 text-xs bg-[#1c1c22] text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-amber-400"
-                                value={newItemName}
-                                onChange={e => setNewItemName(e.target.value)}
-                              />
-                              <input
-                                type="text"
-                                placeholder="Link de compra (ex: https://mercadolivre.com/...)"
-                                className="border border-white/10 rounded-lg px-2 py-1 text-xs bg-[#1c1c22] text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-amber-400"
-                                value={newItemLink}
-                                onChange={e => setNewItemLink(e.target.value)}
-                              />
-                              <div className="flex justify-end gap-2">
-                                {editingItemId && (
-                                  <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    className="h-7 px-3 text-xs bg-white/5 border border-white/10 text-zinc-200 hover:bg-white/10"
-                                    onClick={() => {
-                                      setEditingItemId(null);
-                                      setNewItemName('');
-                                      setNewItemLink('');
-                                    }}
-                                  >
-                                    Cancelar
-                                  </Button>
-                                )}
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  className="h-7 px-3 text-xs bg-gradient-to-r from-amber-300 via-amber-400 to-amber-600 text-black font-bold hover:brightness-110 flex items-center gap-1"
-                                  onClick={async () => {
-                                    if (!newItemName.trim() || !newItemLink.trim()) {
-                                      alert('Preencha nome e link antes de salvar.');
-                                      return;
-                                    }
-
-                                    try {
-                                      if (editingItemId) {
-                                        const { error } = await supabase
-                                          .from('supplements_compact')
-                                          .update({
-                                            name: newItemName.trim(),
-                                            link: newItemLink.trim()
-                                          })
-                                          .eq('id', editingItemId);
-
-                                        if (error) throw error;
-
-                                        setCompactItems(prev =>
-                                          prev.map(item =>
-                                            item.id === editingItemId
-                                              ? { ...item, name: newItemName.trim(), link: newItemLink.trim() }
-                                              : item
-                                          )
-                                        );
-                                      } else {
-                                        const { data, error } = await supabase
-                                          .from('supplements_compact')
-                                          .insert({
-                                            name: newItemName.trim(),
-                                            link: newItemLink.trim(),
-                                            order_index: compactItems.length
-                                          })
-                                          .select('id, name, link, order_index')
-                                          .single();
-
-                                        if (error) throw error;
-                                        if (data) {
-                                          setCompactItems(prev => [...prev, data as CompactItem]);
-                                        }
-                                      }
-
-                                      setNewItemName('');
-                                      setNewItemLink('');
-                                      setEditingItemId(null);
-                                    } catch (err) {
-                                      console.error('Erro ao salvar item da Lista Compacta:', err);
-                                      alert('Erro ao salvar item. Veja o console para detalhes.');
-                                    }
-                                  }}
-                                >
-                                  {editingItemId ? (
-                                    <>
-                                      <Save className="h-3 w-3" /> Salvar
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Plus className="h-3 w-3" /> Adicionar
-                                    </>
-                                  )}
-                                </Button>
-                              </div>
-                            </div>
-                          </div>
+                          <p className="mt-4 border-t border-white/10 pt-4 text-xs text-zinc-400">
+                            Pra mudar esta lista, abra o painel em Biblioteca &gt; Suplementos (só você vê este aviso).
+                          </p>
                         )}
                       </div>
                     ) : (
