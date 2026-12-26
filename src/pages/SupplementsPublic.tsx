@@ -1,30 +1,19 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { carregaListaSuplementos, type CompactItem } from "@/lib/listaSuplementos";
 import { ExternalLink, Loader2, Copy, Check, ClipboardList } from "lucide-react";
-
-interface CompactItem {
-  id: string;
-  name: string;
-  link: string;
-  order_index: number;
-}
 
 export default function SupplementsPublic() {
   const [items, setItems] = useState<CompactItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    supabase
-      .from("supplements_compact")
-      .select("id, name, link, order_index")
-      .order("order_index", { ascending: true })
-      .order("name", { ascending: true })
-      .then(({ data }) => {
-        if (data) setItems(data as CompactItem[]);
-        setLoading(false);
-      });
+    carregaListaSuplementos()
+      .then(setItems)
+      .catch((err) => { console.error(err); setFailed(true); })
+      .finally(() => setLoading(false));
   }, []);
 
   function toggleItem(id: string) {
@@ -46,7 +35,7 @@ export default function SupplementsPublic() {
   function buildWhatsAppText() {
     return items
       .filter((i) => selected.has(i.id))
-      .map((i) => `*${i.name}*\n${i.link}`)
+      .map((i) => `*${i.name}*${i.note ? `\n${i.note}` : ""}\n${i.link}`)
       .join("\n\n");
   }
 
@@ -78,7 +67,7 @@ export default function SupplementsPublic() {
             <Loader2 className="h-8 w-8 animate-spin text-amber-400" />
           </div>
         ) : items.length === 0 ? (
-          <p className="text-center text-zinc-500">Nenhum suplemento cadastrado ainda.</p>
+          <p className="text-center text-zinc-500">{failed ? "Não consegui carregar a lista agora. Recarregue a página." : "Nenhum suplemento cadastrado ainda."}</p>
         ) : (
           <>
             {/* Toolbar */}
@@ -120,6 +109,7 @@ export default function SupplementsPublic() {
                     {/* Name */}
                     <span className={`flex-1 text-sm font-medium ${isSelected ? "text-amber-300" : "text-white"}`}>
                       {item.name}
+                      {item.note && <small className="block text-xs font-normal text-zinc-400">{item.note}</small>}
                     </span>
 
                     {/* Link icon */}
