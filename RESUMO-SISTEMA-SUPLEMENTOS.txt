@@ -45,7 +45,7 @@ COMO USAR:
 ==========
 1. Acesse a página de Suplementos
 2. Clique em "Painel Admin" (topo do card)
-3. Digite a senha: admin123
+3. Digite a senha: (senha antiga, desativada: agora é login)
 4. Abra qualquer card de suplemento
 5. Role até o final para ver o painel de gerenciamento
 6. Adicione/remova fotos com upload direto

@@ -57,7 +57,7 @@ Crie **4 políticas** (uma de cada vez):
 ### 3. Testar
 
 1. Recarregue a página de suplementos
-2. Entre no modo admin (senha `admin123`)
+2. Entre no modo admin (senha `(senha antiga, desativada: o painel usa login)`)
 3. Abra qualquer card de suplemento
 4. Tente adicionar uma foto
 5. **Deve funcionar!** ✅
@@ -67,7 +67,7 @@ Crie **4 políticas** (uma de cada vez):
 ## 📝 Observações:
 
 - Essas políticas permitem que **qualquer pessoa** faça upload
-- A proteção real está na **senha admin123** da página
+- A proteção real está na **senha (senha antiga, desativada: o painel usa login)** da página
 - Só quem tem a senha consegue ver o painel de upload
 - Os alunos veem apenas as fotos, sem acesso ao painel
 

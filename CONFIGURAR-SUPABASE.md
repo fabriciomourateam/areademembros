@@ -109,7 +109,7 @@ git push
 
 1. **Acesse a página de Mentoria**
 2. **Clique em "Editar Link"**
-3. **Digite senha**: `admin123`
+3. **Digite senha**: `(senha antiga, desativada: o painel usa login)`
 4. **Preencha**:
    - Data: "26 de Novembro de 2025"
    - Link: Cole o link da psicóloga

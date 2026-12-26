@@ -30,7 +30,7 @@ Agora **TODOS os suplementos** da página podem ser editados diretamente pela p�
 
 1. Acesse a página de **Suplementos** na sua mentoria
 2. No topo do card principal "Suplementos", clique no botão **"Painel Admin"** (ícone de cadeado)
-3. Digite a senha: `admin123`
+3. Digite a senha: `(senha antiga, desativada: o painel usa login)`
 4. Pronto! Agora você está no modo admin
 
 ---
@@ -40,7 +40,7 @@ Agora **TODOS os suplementos** da página podem ser editados diretamente pela p�
 A **Lista Compacta** são aqueles links rápidos que aparecem no primeiro card.
 
 ### Adicionar um novo item:
-1. Entre no modo admin (senha `admin123`)
+1. Entre no modo admin (senha `(senha antiga, desativada: o painel usa login)`)
 2. Abra o card **"Lista Compacta"**
 3. Role até o final, onde aparece "Gerenciar Lista Compacta (apenas você vê isso)"
 4. Preencha:
@@ -67,7 +67,7 @@ A **Lista Compacta** são aqueles links rápidos que aparecem no primeiro card.
 Agora **TODOS os suplementos** (Whey, Creatina, Vitaminas, etc.) funcionam da mesma forma!
 
 ### Adicionar uma nova foto com upload:
-1. Entre no modo admin (senha `admin123`)
+1. Entre no modo admin (senha `(senha antiga, desativada: o painel usa login)`)
 2. Abra o card do suplemento que você quer editar (ex: **Creatina**)
 3. Role até o final, onde aparece "Gerenciar fotos de [Nome do Suplemento] (apenas você vê isso)"
 4. Preencha:
@@ -114,7 +114,7 @@ Se você ainda tem fotos hardcoded no código e quer migrar para o banco:
 
 ## 🎯 Resumo
 
-- **Senha admin**: `admin123`
+- **Senha admin**: `(senha antiga, desativada: o painel usa login)`
 - **Lista Compacta**: adicionar/editar/remover links de suplementos
 - **Fotos**: adicionar/remover fotos com upload direto pela página
 - **Todos os suplementos**: agora têm painel de edição completo
@@ -124,7 +124,7 @@ Se você ainda tem fotos hardcoded no código e quer migrar para o banco:
 
 ## ⚠️ Importante
 
-- Apenas quem tem a senha `admin123` consegue ver e usar os painéis de edição
+- Apenas quem tem a senha `(senha antiga, desativada: o painel usa login)` consegue ver e usar os painéis de edição
 - Os alunos veem apenas as fotos e links, sem acesso ao painel admin
 - As imagens são enviadas para o bucket `supplements` no Supabase
 - Certifique-se de que o bucket está configurado como público (veja `CONFIGURAR-BUCKET-SUPPLEMENTS.sql`)

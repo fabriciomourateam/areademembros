@@ -265,7 +265,7 @@ Após mudar o Supabase, verifique:
 1. Acesse: `http://localhost:8080`
 2. Vá na seção **Mentoria**
 3. Clique em **Editar Link**
-4. Digite a senha: `admin123`
+4. Digite a senha: `(senha antiga, desativada: o painel usa login)`
 5. Tente salvar um link
 6. Recarregue a página
 7. O link deve estar atualizado

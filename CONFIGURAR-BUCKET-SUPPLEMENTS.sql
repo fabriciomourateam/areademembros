@@ -1,3 +1,4 @@
+-- NAO RODAR DE NOVO (26/12/2026): este arquivo libera gravacao pra qualquer visitante. Ver LEIA-PRIMEIRO-LOGIN.md
 -- ============================================
 -- CONFIGURAR BUCKET DE STORAGE: supplements
 -- ATENÇÃO: Não use SQL, siga os passos abaixo pela interface
@@ -74,7 +75,7 @@ PRONTO! Agora o upload vai funcionar na página.
 
 Para testar:
 1. Recarregue a página de suplementos
-2. Entre no modo admin (senha admin123)
+2. Entre no modo admin (senha (senha antiga, desativada: agora é login))
 3. Abra qualquer card de suplemento
 4. Tente adicionar uma foto com upload
 5. Deve funcionar sem erro 400!

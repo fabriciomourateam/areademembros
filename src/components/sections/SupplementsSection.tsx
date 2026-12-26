@@ -5,8 +5,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-
-const ADMIN_PASSWORD = 'admin123'; // mesma senha do painel da mentoria
+import { entrar, exigeLinha, sair, useAdmin } from '@/lib/admin';
 
 // Mapeamento de acento (aparência apenas) para o tema dark premium
 const GOLD_ACCENT = {
@@ -39,9 +38,11 @@ const SupplementsSection = () => {
   const [zoomedImage, setZoomedImage] = useState<{ src: string; alt: string } | null>(null);
 
   // Estado do painel admin da lista compacta
-  const [isAdmin, setIsAdmin] = useState(false);
+  const isAdmin = useAdmin();
   const [showAdminDialog, setShowAdminDialog] = useState(false);
+  const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
+  const [entrando, setEntrando] = useState(false);
   const [adminError, setAdminError] = useState('');
 
   // Itens da Lista Compacta vindos do Supabase
@@ -211,7 +212,7 @@ const SupplementsSection = () => {
   const handleRemovePhoto = async (supplementId: string, photoId: string) => {
     if (!window.confirm('Tem certeza que deseja remover esta foto?')) return;
     try {
-      await supabase.from('supplements_photos').delete().eq('id', photoId);
+      exigeLinha(await supabase.from('supplements_photos').delete().eq('id', photoId).select('id'));
       setPhotosBySupplement(prev => {
         const updated = { ...prev };
         updated[supplementId] = (updated[supplementId] || []).filter(
@@ -233,20 +234,16 @@ const SupplementsSection = () => {
 
     try {
       // Atualizar número do WhatsApp
-      const { error: whatsappError } = await supabase
+      exigeLinha(await supabase
         .from('app_settings')
         .update({ value: editPharmacyWhatsapp.trim(), updated_by: 'admin', updated_at: new Date().toISOString() })
-        .eq('key', 'pharmacy_whatsapp');
-
-      if (whatsappError) throw whatsappError;
+        .eq('key', 'pharmacy_whatsapp').select('key'));
 
       // Atualizar mensagem
-      const { error: messageError } = await supabase
+      exigeLinha(await supabase
         .from('app_settings')
         .update({ value: editPharmacyMessage.trim(), updated_by: 'admin', updated_at: new Date().toISOString() })
-        .eq('key', 'pharmacy_message');
-
-      if (messageError) throw messageError;
+        .eq('key', 'pharmacy_message').select('key'));
 
       setPharmacyWhatsapp(editPharmacyWhatsapp.trim());
       setPharmacyMessage(editPharmacyMessage.trim());
@@ -596,13 +593,14 @@ const SupplementsSection = () => {
               size="sm"
               className="rounded-full border border-amber-500/20 bg-amber-500/[0.06] text-amber-100 hover:bg-amber-500/10 px-3 py-1 flex items-center gap-2"
               onClick={() => {
+                if (isAdmin) { void sair(); return; }
                 setShowAdminDialog(true);
                 setAdminPassword('');
                 setAdminError('');
               }}
             >
               <Lock className="h-4 w-4" />
-              <span className="text-xs font-semibold">Painel Admin</span>
+              <span className="text-xs font-semibold">{isAdmin ? 'Sair do painel' : 'Painel Admin'}</span>
             </Button>
           </CardTitle>
         </CardHeader>
@@ -716,7 +714,7 @@ const SupplementsSection = () => {
                                     onClick={async () => {
                                       if (!window.confirm('Tem certeza que deseja remover este item da Lista Compacta?')) return;
                                       try {
-                                        await supabase.from('supplements_compact').delete().eq('id', item.id);
+                                        exigeLinha(await supabase.from('supplements_compact').delete().eq('id', item.id).select('id'));
                                         setCompactItems(prev => prev.filter(i => i.id !== item.id));
                                         if (editingItemId === item.id) {
                                           setEditingItemId(null);
@@ -778,15 +776,14 @@ const SupplementsSection = () => {
 
                                     try {
                                       if (editingItemId) {
-                                        const { error } = await supabase
+                                        exigeLinha(await supabase
                                           .from('supplements_compact')
                                           .update({
                                             name: newItemName.trim(),
                                             link: newItemLink.trim()
                                           })
-                                          .eq('id', editingItemId);
-
-                                        if (error) throw error;
+                                          .eq('id', editingItemId)
+                                          .select('id'));
 
                                         setCompactItems(prev =>
                                           prev.map(item =>
@@ -1132,32 +1129,45 @@ const SupplementsSection = () => {
               <Lock className="h-10 w-10 text-amber-400 mb-2" />
               <DialogTitle className="text-center text-amber-50">Painel Admin - Suplementos</DialogTitle>
               <DialogDescription className="text-sm text-zinc-300 text-center">
-                Digite a senha de administrador para editar a Lista Compacta de suplementos.
+                Entre com o e-mail e a senha da sua conta de administrador.
               </DialogDescription>
             </div>
           </DialogHeader>
           <form
-            onSubmit={e => {
+            onSubmit={async e => {
               e.preventDefault();
-              if (adminPassword === ADMIN_PASSWORD) {
-                setIsAdmin(true);
+              if (entrando) return;
+              setEntrando(true);
+              const erro = await entrar(adminEmail, adminPassword);
+              setEntrando(false);
+              setAdminError(erro ?? '');
+              if (!erro) {
                 setShowAdminDialog(false);
                 setAdminPassword('');
-                setAdminError('');
-                alert('✅ Acesso liberado! Você agora pode editar a Lista Compacta de suplementos.');
-              } else {
-                setAdminError('Senha incorreta');
               }
             }}
             className="flex flex-col gap-4 items-center"
           >
             <input
-              type="password"
+              type="email"
+              autoComplete="username"
+              required
               className="border border-white/10 rounded-lg px-4 py-3 w-full focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/40 bg-[#1c1c22] text-zinc-100 placeholder:text-zinc-400"
-              placeholder="Senha de administrador"
+              placeholder="E-mail"
+              aria-label="E-mail"
+              value={adminEmail}
+              onChange={e => setAdminEmail(e.target.value)}
+              autoFocus
+            />
+            <input
+              type="password"
+              autoComplete="current-password"
+              required
+              aria-label="Senha"
+              className="border border-white/10 rounded-lg px-4 py-3 w-full focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/40 bg-[#1c1c22] text-zinc-100 placeholder:text-zinc-400"
+              placeholder="Senha"
               value={adminPassword}
               onChange={e => setAdminPassword(e.target.value)}
-              autoFocus
             />
             {adminError && <span className="text-red-400 text-sm">{adminError}</span>}
             <button

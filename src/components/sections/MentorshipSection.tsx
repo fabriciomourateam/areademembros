@@ -4,6 +4,7 @@ import { Play, Heart, Brain, ExternalLink, Sparkles, Calendar, X, Edit, Save, Lo
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { supabase } from '@/lib/supabase';
+import { entrar, exigeLinha, useAdmin } from '@/lib/admin';
 
 const MentorshipSection = () => {
   const [playingVideo, setPlayingVideo] = useState<string | null>(null);
@@ -13,13 +14,15 @@ const MentorshipSection = () => {
 
   // Estados para o painel admin
   const [showAdminDialog, setShowAdminDialog] = useState(false);
+  const isAdmin = useAdmin();
+  const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
+  const [entrando, setEntrando] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [newLink, setNewLink] = useState('');
   const [newDate, setNewDate] = useState('');
   const [adminError, setAdminError] = useState('');
 
-  const ADMIN_PASSWORD = 'admin123'; // Senha para acessar o painel admin
 
   // Função para formatar data de YYYY-MM-DD para formato brasileiro
   const formatDateToBR = (dateString: string) => {
@@ -78,18 +81,23 @@ const MentorshipSection = () => {
     loadConfig();
   }, []);
 
-  const handleAdminLogin = (e: React.FormEvent) => {
+  const abrirEdicao = () => {
+    setNewLink(mentorshipLink);
+    setNewDate(mentorshipDate);
+    setShowEditDialog(true);
+  };
+
+  const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (adminPassword === ADMIN_PASSWORD) {
-      setShowAdminDialog(false);
-      setShowEditDialog(true);
-      setNewLink(mentorshipLink);
-      setNewDate(mentorshipDate);
-      setAdminPassword('');
-      setAdminError('');
-    } else {
-      setAdminError('Senha incorreta');
-    }
+    if (entrando) return;
+    setEntrando(true);
+    const erro = await entrar(adminEmail, adminPassword);
+    setEntrando(false);
+    setAdminError(erro ?? '');
+    if (erro) return;
+    setShowAdminDialog(false);
+    setAdminPassword('');
+    abrirEdicao();
   };
 
   const handleSaveLink = async () => {
@@ -109,7 +117,7 @@ const MentorshipSection = () => {
 
       // Se existe um registro, atualizar. Se não, inserir novo.
       if (existingData && existingData.id) {
-        const { error: updateError } = await supabase
+        exigeLinha(await supabase
           .from('mentorship_config')
           .update({
             link: linkToSave,
@@ -117,9 +125,8 @@ const MentorshipSection = () => {
             updated_by: 'admin',
             updated_at: new Date().toISOString()
           })
-          .eq('id', existingData.id);
-
-        error = updateError;
+          .eq('id', existingData.id)
+          .select('id'));
       } else {
         // Se não existe, inserir novo
         const { error: insertError } = await supabase
@@ -349,7 +356,7 @@ const MentorshipSection = () => {
               <Button
                 variant="outline"
                 className="border-2 border-purple-300 text-purple-600 hover:bg-purple-50 font-semibold shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-300 rounded-xl px-6 py-3"
-                onClick={() => setShowAdminDialog(true)}
+                onClick={() => (isAdmin ? abrirEdicao() : setShowAdminDialog(true))}
               >
                 <Edit className="h-4 w-4 mr-2" />
                 Editar Link
@@ -366,17 +373,30 @@ const MentorshipSection = () => {
             <div className="flex flex-col items-center gap-2">
               <Lock className="h-10 w-10 text-purple-500 mb-2" />
               <DialogTitle className="text-center text-purple-800">Acesso Administrativo</DialogTitle>
-              <DialogDescription className="text-sm text-purple-600/70 text-center">Digite a senha de administrador para editar o link</DialogDescription>
+              <DialogDescription className="text-sm text-purple-600/70 text-center">Entre com o e-mail e a senha da sua conta de administrador</DialogDescription>
             </div>
           </DialogHeader>
           <form onSubmit={handleAdminLogin} className="flex flex-col gap-4 items-center">
             <input
-              type="password"
+              type="email"
+              autoComplete="username"
+              required
               className="border-2 border-purple-300 rounded-lg px-4 py-3 w-full focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white text-black placeholder:text-purple-400"
-              placeholder="Senha de administrador"
+              placeholder="E-mail"
+              aria-label="E-mail"
+              value={adminEmail}
+              onChange={e => setAdminEmail(e.target.value)}
+              autoFocus
+            />
+            <input
+              type="password"
+              autoComplete="current-password"
+              required
+              aria-label="Senha"
+              className="border-2 border-purple-300 rounded-lg px-4 py-3 w-full focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white text-black placeholder:text-purple-400"
+              placeholder="Senha"
               value={adminPassword}
               onChange={e => setAdminPassword(e.target.value)}
-              autoFocus
             />
             {adminError && <span className="text-red-600 text-sm">{adminError}</span>}
             <button

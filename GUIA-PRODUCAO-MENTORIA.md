@@ -8,7 +8,7 @@
    - Entre na página de Mentoria
 
 2. **Clique em "Editar Link"**
-   - Digite a senha: `admin123`
+   - Digite a senha: `(senha antiga, desativada: o painel usa login)`
 
 3. **Preencha os dados:**
    - **Data da Mentoria**: Ex: "26 de Novembro de 2025"
@@ -95,12 +95,12 @@
 
 ## 🔐 SEGURANÇA
 
-**Senha atual**: `admin123`
+**Senha atual**: `(senha antiga, desativada: o painel usa login)`
 
 Para alterar, edite:
 `src/components/sections/MentorshipSection.tsx`
 
-Linha: `const ADMIN_PASSWORD = 'admin123';`
+Linha: `const ADMIN_PASSWORD = '(senha antiga, desativada: o painel usa login)';`
 
 ---
 

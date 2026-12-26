@@ -6,7 +6,7 @@
 
 1. **Acesse a página de Mentoria** na plataforma
 2. **Clique no botão "Editar Link"** (ao lado do botão "Entrar na Mentoria")
-3. **Digite a senha de administrador**: `admin123`
+3. **Digite a senha de administrador**: `(senha antiga, desativada: o painel usa login)`
 4. **Cole o novo link** que a psicóloga enviou
 5. **Clique em "Salvar Link"**
 6. **Pronto!** ✅ O link está atualizado para TODOS os usuários
@@ -15,12 +15,12 @@
 
 ## 🔐 Senha de Administrador
 
-**Senha atual**: `admin123`
+**Senha atual**: `(senha antiga, desativada: o painel usa login)`
 
 Para alterar a senha, edite o arquivo:
 `src/components/sections/MentorshipSection.tsx`
 
-Procure por: `const ADMIN_PASSWORD = 'admin123';`
+Procure por: `const ADMIN_PASSWORD = '(senha antiga, desativada: o painel usa login)';`
 
 ---
 

@@ -1,3 +1,4 @@
+-- NAO RODAR DE NOVO (26/12/2026): este arquivo libera gravacao pra qualquer visitante. Ver LEIA-PRIMEIRO-LOGIN.md
 -- ============================================
 -- CONFIGURAR RLS DO BUCKET SUPPLEMENTS VIA SQL
 -- Execute este SQL no Supabase SQL Editor

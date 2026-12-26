@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS public.app_passwords (
 INSERT INTO public.app_passwords (key, value, description, updated_by)
 VALUES 
   ('mentoring_access_password', 'mentoria123', 'Senha para acessar a seção de Mentoria', 'system'),
-  ('mentoring_edit_password', 'admin123', 'Senha para editar o link da mentoria', 'system'),
+  ('mentoring_edit_password', '(senha antiga, desativada: o painel usa login)', 'Senha para editar o link da mentoria', 'system'),
   ('bioimpedance_password', 'bio123', 'Senha para acessar a seção de Bioimpedância', 'system')
 ON CONFLICT (key) DO NOTHING;
 

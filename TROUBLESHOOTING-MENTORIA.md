@@ -141,7 +141,7 @@ console.log('Erro:', error);
 - [ ] Arquivo `.env` tem `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`
 - [ ] Servidor foi reiniciado após alterar `.env`
 - [ ] Console do navegador não mostra erros
-- [ ] Senha `admin123` está correta
+- [ ] Senha `(senha antiga, desativada: o painel usa login)` está correta
 
 ---
 

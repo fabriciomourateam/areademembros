@@ -10,7 +10,7 @@
 
 1. Acesse a página de **Suplementos**
 2. Clique em **"Painel Admin"** (topo do card)
-3. Digite a senha: `admin123`
+3. Digite a senha: `(senha antiga, desativada: o painel usa login)`
 4. Role até o final da página, onde está o card **"Manipulados"**
 5. Abaixo do botão **"Contatar Farmácia via WhatsApp"**, você verá:
    - **"Editar contato da farmácia (apenas você vê isso)"**
@@ -39,7 +39,7 @@
 
 ## 📝 Observações:
 
-- Apenas quem tem a senha `admin123` consegue ver e editar
+- Apenas quem tem a senha `(senha antiga, desativada: o painel usa login)` consegue ver e editar
 - Os alunos veem apenas o botão, sem acesso ao painel de edição
 - O formato do número deve ser: `DDI + DDD + Número` (sem espaços, traços ou parênteses)
 - Exemplo correto: `5511984955667`
